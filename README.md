@@ -12,7 +12,7 @@ The repository demonstrates the phase-wise workflow using one representative exa
 
 The repository contains:
 
-- Fine-tuning implementation for UML/non-UML classification
+- Fine-tuning implementation, dataset provenance, and evaluation results for UML/non-UML classification
 - Phase-wise generation notebooks
 - Representative UML extraction and description outputs
 - Design-based, requirement-based, and code-derived test-case specifications
@@ -42,6 +42,18 @@ The classifier is based on CLIP with LoRA applied across 12 transformer layers a
 
 The classification dataset contains UML diagrams together with non-UML document content such as text-heavy pages, screenshots, tables, layouts, and other report elements.
 
+The revised dataset contains 8,319 images, comprising 8,193 public images and 126 external images (62 UML-containing and 64 non-UML images). The public corpus is split into 5,739 training, 1,234 validation, and 1,220 test images. The 126 external images are reserved exclusively for testing and are excluded from training, validation, checkpoint selection, and threshold selection. Byte-identical images are kept within the same partition.
+
+## Dataset Provenance and Classifier Evaluation Results
+
+The following files provide supporting evidence for the revised fine-tuning evaluation.
+
+- `dataset_provenance.xlsx`: Image sources, class labels, external project grouping identifiers, and image hashes. External groups are assigned using available source and content information; original project identifiers are unavailable for the public corpus. No exact image duplicates are shared between the public and external corpora. The grouping identifiers and hash checks document the external image holdout, not independently verified project-level separation of all source projects.
+- `evaluation_metrics.json`: Detailed evaluation results for the public test subset, external test subset, and combined test set.
+- `manuscript_summary.csv`: Summary of the classifier results reported in the revised manuscript.
+
+The selected checkpoint records a validation UML F1-score of 99.42%. The test classification accuracies are 98.85% for the public subset, 64.29% for the external subset, and 95.61% for the combined test set, with an overall test loss of 0.2170. The combined test metrics pool 1,219 public and 126 external images after excluding one unreadable public test image. One unreadable validation image is also excluded. The 33 main project reports are not a separately labeled classifier test set in this evaluation.
+
 ---
 
 ## Fine-Tuned UML Classifier Checkpoint
@@ -52,13 +64,13 @@ The current fine-tuning notebook is named:
 
 This replaces the earlier notebook name `Fine_tuning_UML_12Layers.ipynb` used in the previous repository documentation. The fine-tuning configuration itself remains based on CLIP with LoRA applied across 12 transformer layers.
 
-The notebook saves the fine-tuned classifier checkpoint as:
+The revised fine-tuning notebook saves the selected checkpoint as:
 
-`uml_clip_lora_classifier_N12.pt`
+`uml_clip_lora_v1_3_binary_best_validation.pt`
 
-The checkpoint file should be available in the working environment at the path configured in the UML extraction notebook.
+The original extraction workflow uses the checkpoint filename `uml_clip_lora_classifier_N12.pt`. To use the revised checkpoint, configure the appropriate checkpoint path in the UML extraction notebook.
 
-The checkpoint is loaded by:
+The classifier is loaded by:
 
 `Phase_1_Part_1.ipynb`
 
@@ -179,15 +191,15 @@ The complete original source-code repositories are not publicly provided because
 
 The terminology used in some repository notebooks and result files reflects the experimental implementation and may differ from the notation adopted in the revised manuscript. The following mapping should be used when interpreting the repository results:
 
-- **Semantic Coverage / ELSC** → **Element-Level Semantic Coverage (α)**
+- **Semantic Coverage / ELSC** → **Element-Level Semantic Coverage (η)**
 - **Alignment Score** → **Alignment Score (β)**
 - **COC** → **Co-occurrence-Aware Test Objective Coverage (γ)**
 - **CBTC** → **Condition-Bound Transition Coverage (δ)**
 - **ERPC / Oracle-Level Coverage** → **Expected-Result Presence Coverage (ε)**
 
-In the original study, the primary measures were referred to as **Semantic Coverage** and **Alignment Score**. During manuscript revision, Semantic Coverage was refined as Element-Level Semantic Coverage and represented by **α**, while Alignment Score is represented by **β**. The complementary objective-level measures represented by **γ**, **δ**, and **ε** were introduced during the revised evaluation.
+In the original study, the primary measures were referred to as **Semantic Coverage** and **Alignment Score**. During manuscript revision, Semantic Coverage was refined as Element-Level Semantic Coverage and represented by **η**, while Alignment Score is represented by **β**. The complementary objective-level measures represented by **γ**, **δ**, and **ε** were introduced during the revised evaluation.
 
-Some repository notebooks, spreadsheets, and generated result files retain abbreviations or original column names to preserve the experimental artifacts in their generated form. The notation **α, β, γ, δ, and ε** used in the revised manuscript should therefore be considered the corresponding manuscript terminology when interpreting these repository results.
+Some repository notebooks, spreadsheets, and generated result files retain abbreviations or original column names to preserve the experimental artifacts in their generated form. The notation **η, β, γ, δ, and ε** used in the revised manuscript should therefore be considered the corresponding manuscript terminology when interpreting these repository results. Ordinal Krippendorff's alpha (αIRR) is used separately for inter-expert agreement.
 
 ---
 
@@ -348,12 +360,12 @@ The analysis covers:
 - Element/Concept Coverage
 - Flow Coverage
 - Conditional/Validation Coverage
-- Element-Level Semantic Coverage, reported as α in the revised manuscript
+- Element-Level Semantic Coverage, reported as η in the revised manuscript
 - Co-occurrence-Aware Test Objective Coverage, reported as γ in the revised manuscript
 - Condition-Bound Transition Coverage, reported as δ in the revised manuscript
 - Expected-Result Presence Coverage, reported as ε in the revised manuscript
 
-For each measure, the notebook calculates the number of applicable observations, the mean automated score, the mean human score, Spearman's rank correlation coefficient, the corresponding p-value, and quadratically weighted Cohen's kappa for the paired expert ratings. Rows for which condition-bound behavior is not applicable are excluded from the corresponding CBTC analysis rather than being assigned a score of zero.
+For each measure, the notebook calculates the number of applicable observations, the mean automated score, the mean human score, Spearman's rank correlation coefficient, the corresponding p-value, and ordinal Krippendorff's alpha (αIRR) for the paired expert ratings. Agreement is calculated separately for each measure, accommodating varying expert pairs. Rows for which condition-bound behavior is not applicable are excluded from the corresponding CBTC analysis rather than being assigned a score of zero.
 
 ---
 
@@ -402,7 +414,7 @@ Provides the compact summary used to inspect the final human-validation results,
 - mean human score
 - Spearman's ρ
 - p-value
-- quadratically weighted Cohen's kappa
+- ordinal Krippendorff's alpha (αIRR)
 
 ### `Full_Precision`
 
@@ -504,6 +516,8 @@ These files represent the generated outputs from the direct UML-to-test-case bas
 
 This notebook compares the direct UML-to-test-case baseline outputs with the existing Phase 1 pipeline.
 
+The revised comparison uses all 31 reports containing valid UML diagrams, with 155 direct generation attempts across five VLMs and 620 Phase 1 attempts across five VLMs and four LLMs. Both approaches were rerun for this comparison; the remaining Phase 1 analyses retain the original experimental outputs. Three unsuccessful direct-generation attempts are retained with zero coverage for applicable measures. Available page-level outputs are aggregated when consolidated report-level outputs are unavailable.
+
 The comparison evaluates UML-information preservation across dimensions including:
 
 - UML page coverage
@@ -520,7 +534,7 @@ The comparison evaluates UML-information preservation across dimensions includin
 
 This archive contains the detailed comparison results produced by the baseline-comparison notebook.
 
-The baseline is intended to evaluate the contribution of the intermediate UML-description stage within the visual UML setting used in this study.
+The baseline provides a comparison of the direct VLM and two-stage VLM–LLM approaches within the visual UML setting used in this study. The differences cannot be attributed exclusively to the intermediate UML-description stage because the generation models also differ.
 
 It is not intended to establish superiority over traditional model-based UML test-generation approaches that operate on formal or machine-readable UML representations.
 
@@ -834,7 +848,10 @@ Evidence for UML identification and extraction is provided through:
 
 - `Fine_tuning_UML.ipynb`
 - `Phase_1_Part_1.ipynb`
-- the fine-tuned classifier checkpoint `uml_clip_lora_classifier_N12.pt`
+- the classifier checkpoint configured in the extraction notebook
+- `dataset_provenance.xlsx`
+- `evaluation_metrics.json`
+- `manuscript_summary.csv`
 - the representative extracted UML PDF for Report 2
 
 These artifacts show the classification and extraction workflow used before VLM-based UML interpretation.
@@ -1077,9 +1094,11 @@ Ensure that the fine-tuned classifier checkpoint:
 
 is available in the working environment at the path configured in `Phase_1_Part_1.ipynb`.
 
-The current fine-tuning implementation used to produce this checkpoint is provided in:
+The revised fine-tuning implementation is provided in:
 
 `Fine_tuning_UML.ipynb`
+
+For the revised classifier, configure the selected checkpoint exported by this notebook and the corresponding dataset provenance file.
 
 ---
 
@@ -1127,6 +1146,7 @@ The ZIP archives included in the repository provide corresponding detailed resul
 
 This repository provides:
 
+- fine-tuning implementation, dataset provenance, and classifier evaluation results
 - phase-wise implementation
 - prompt templates
 - representative generated artifacts
