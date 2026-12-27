@@ -56,25 +56,23 @@ The selected checkpoint records a validation UML F1-score of 99.42%. The test cl
 
 ---
 
-## Fine-Tuned UML Classifier Checkpoint
+## Fine-Tuned UML Classifier Checkpoints
 
-The current fine-tuning notebook is named:
+The fine-tuning notebook saves three checkpoint files:
 
-`Fine_tuning_UML.ipynb`
+- `uml_clip_best_validation.pt`: Model weights selected according to the validation UML F1-score. The selected checkpoint corresponds to epoch 5.
+- `uml_clip_epoch10.pt`: Model weights saved at the end of the tenth training epoch.
+- `uml_clip_lora_v1_3_binary_best_validation.pt`: Exported best-validation classifier containing the selected model weights, model configuration, class-label mapping, preprocessing configuration, LoRA parameters, and validation-selected UML detection threshold of 0.60.
 
-This replaces the earlier notebook name `Fine_tuning_UML_12Layers.ipynb` used in the previous repository documentation. The fine-tuning configuration itself remains based on CLIP with LoRA applied across 12 transformer layers.
-
-The revised fine-tuning notebook saves the selected checkpoint as:
+The selected classifier checkpoint:
 
 `uml_clip_lora_v1_3_binary_best_validation.pt`
 
-The original extraction workflow uses the checkpoint filename `uml_clip_lora_classifier_N12.pt`. To use the revised checkpoint, configure the appropriate checkpoint path in the UML extraction notebook.
-
-The classifier is loaded by:
+is configured in:
 
 `Phase_1_Part_1.ipynb`
 
-for UML diagram identification and extraction.
+for UML diagram identification and extraction from software design reports.
 
 ---
 
@@ -399,7 +397,7 @@ The human ratings use a 0 to 1 ordinal scale represented through the values 0.00
 
 **File:**
 
-`Human_Expert_Validation_Final_Statistics (1).xlsx`
+`Human_Expert_Validation_Final_Statistics.xlsx`
 
 This workbook contains the statistical outputs generated from the completed human validation data.
 
