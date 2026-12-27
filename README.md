@@ -412,7 +412,7 @@ Provides the compact summary used to inspect the final human-validation results,
 - mean human score
 - Spearman's ρ
 - p-value
-- ordinal Krippendorff's alpha (αIRR)
+- ordinal Krippendorff's alpha (α)
 
 ### `Full_Precision`
 
